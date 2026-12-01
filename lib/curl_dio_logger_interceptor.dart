@@ -13,35 +13,29 @@ class CurlDioLoggerInterceptor extends Interceptor {
     this.logPrint = _debugPrint,
   });
 
-  /**
-   * 是否打印出服务器回应的 HTTP 标头。
-   * English: Print the server response HTTP headers.
-   */
+  /// 是否打印出服务器回应的 HTTP 标头。
+  ///
+  /// English: Print the server response HTTP headers.
   bool needResponseHeader;
-  /**
-   * 是否在请求开始前打印出 curl 命令。
-   * English: Print the curl command before the request starts.
-   */
+  /// 是否在请求开始前打印出 curl 命令。
+  ///
+  /// English: Print the curl command before the request starts.
   bool printOnRequest = false;
-  /**
-   * 是否忽略长参数。
-   * English: Whether to ignore long parameters.
-   */
+  /// 是否忽略长参数。
+  ///
+  /// English: Whether to ignore long parameters.
   bool ignoreLongParam = true;
-  /**
-   * 忽略长参数的长度。
-   * English: The length of the long parameter to be ignored.
-   */
+  /// 忽略长参数的长度。
+  ///
+  /// English: The length of the long parameter to be ignored.
   int ignoreLongParamLength = 1024;
-  /**
-   * 额外的参数。
-   * English: Additional parameters.
-   */
+  /// 额外的参数。
+  ///
+  /// English: Additional parameters.
   List<String>? extraParams = [];
-  /**
-   * 打印日志的方法。
-   * English: The method to print logs.
-   */
+  /// 打印日志的方法。
+  ///
+  /// English: The method to print logs.
   void Function(Object object) logPrint;
 
   @override
@@ -90,15 +84,15 @@ class CurlDioLoggerInterceptor extends Interceptor {
     if (options.data != null) {
       if (options.data is FormData) {
         FormData formData = options.data;
-        formData.fields.forEach((entry) {
+        for (final entry in formData.fields) {
           if (ignoreLongParam) {
             if (entry.key.length > ignoreLongParamLength ||
                 entry.value.toString().length > ignoreLongParamLength) {
-              return;
+              continue;
             }
           }
           curlCommand += ' --form "${entry.key}=${entry.value}"';
-        });
+        }
       } else if (options.data is MultipartFile) {
         MultipartFile multipartFile = options.data;
 
@@ -125,6 +119,6 @@ void _debugPrint(Object? object) {
 }
 
 void printWrapped(String text) {
-  final pattern = new RegExp('.{1,1000}'); // 800 is the size of each chunk
+  final pattern = RegExp('.{1,1000}'); // 800 is the size of each chunk
   pattern.allMatches(text).forEach((match) => print(match.group(0)));
 }

@@ -1,59 +1,64 @@
 import 'package:curl_dio_logger_interceptor/curl_dio_logger_interceptor.dart';
 import 'package:dio/dio.dart';
+import 'package:test/test.dart';
 
-void main() async {
-  Dio dio = Dio();
-  dio.interceptors.add(CurlDioLoggerInterceptor(
-      needResponseHeader: true));
+void main() {
+  late List<String> logs;
+  late CurlDioLoggerInterceptor interceptor;
 
-  try {
-    // 示例 GET 请求
-    Response response = await dio.get('https://httpbin.org/get?name=watson'
-        ,options: Options(headers: {
-          "key1":"value1",
-          "key2":"value2",
-          "key3":"value3",
-        },
-        ),queryParameters: {"foo":"bar"}
+  setUp(() {
+    logs = [];
+    interceptor = CurlDioLoggerInterceptor(
+      needResponseHeader: true,
+      logPrint: (Object object) => logs.add(object.toString()),
     );
-    print(response.statusCode);
-  } catch (e) {
-    print('fail: $e');
-  }
+  });
 
-  // try {
-  //   // 示例 GET 请求
-  //   Response response =
-  //       await dio.post('https://httpbin.org/post', data: {'name': 'watson'});
-  //   print(response.statusCode);
-  // } catch (e) {
-  //   print('fail: $e');
-  // }
-  //
-  // try {
-  //   // 示例 GET 请求
-  //   Response response = await dio.post('https://httpbin.org/post',
-  //       data: FormData.fromMap({'name': 'watson'}),
-  //       options: Options(headers: {
-  //         Headers.contentTypeHeader: Headers.formUrlEncodedContentType
-  //       }));
-  //   print(response.statusCode);
-  // } catch (e) {
-  //   print('fail: $e');
-  // }
-  //
-  //
-  // try {
-  //   // 示例 GET 请求
-  //   Response response = await dio.post('https://httpbin.org/post',
-  //       data: MultipartFile.fromFileSync("/Users/Downloads/1.jpeg",
-  //           filename: "1.jpeg"),
-  //       options: Options(headers: {
-  //         Headers.contentTypeHeader: Headers.multipartFormDataContentType
-  //       }));
-  //   print(response.data);
-  // } catch (e) {
-  //   print('fail: $e');
-  // }
+  test('builds a curl command with method, URL, headers and query', () {
+    interceptor.printCurlCommand(RequestOptions(
+      path: 'https://httpbin.org/get',
+      method: 'GET',
+      queryParameters: {'foo': 'bar'},
+      headers: {'key1': 'value1'},
+    ));
 
+    expect(logs, hasLength(1));
+    final curl = logs.single;
+    expect(curl, startsWith('curl -X GET'));
+    expect(curl, contains('"https://httpbin.org/get?foo=bar"'));
+    expect(curl, contains(' -i'));
+    expect(curl, contains('--header "key1: value1"'));
+  });
+
+  test('serializes map bodies as JSON and keeps extra parameters', () {
+    final interceptor = CurlDioLoggerInterceptor(
+      extraParams: ['--insecure', '-L'],
+      logPrint: (Object object) => logs.add(object.toString()),
+    );
+
+    interceptor.printCurlCommand(RequestOptions(
+      path: 'https://httpbin.org/post',
+      method: 'POST',
+      data: {'name': 'watson'},
+    ));
+
+    expect(logs.single, contains("--data '{\"name\":\"watson\"}'"));
+    expect(logs.single, contains('--insecure -L'));
+  });
+
+  test('drops parameters longer than ignoreLongParamLength', () {
+    final interceptor = CurlDioLoggerInterceptor(
+      ignoreLongParamLength: 5,
+      logPrint: (Object object) => logs.add(object.toString()),
+    );
+
+    interceptor.printCurlCommand(RequestOptions(
+      path: 'https://httpbin.org/get',
+      method: 'GET',
+      headers: {'short': 'ok', 'too-long': 'value'},
+    ));
+
+    expect(logs.single, contains('--header "short: ok"'));
+    expect(logs.single, isNot(contains('too-long')));
+  });
 }

@@ -71,22 +71,21 @@ class _MyHomePageState extends State<MyHomePage> {
 
     try {
       // 示例 GET 请求
-      Response response = await dio.get('https://httpbin.org/get?name=watson');
+      await dio.get('https://httpbin.org/get?name=watson');
     } catch (e) {
       print('fail: $e');
     }
 
     try {
       // 示例 GET 请求
-      Response response =
-          await dio.post('https://httpbin.org/post', data: {'name': 'watson'});
+      await dio.post('https://httpbin.org/post', data: {'name': 'watson'});
     } catch (e) {
       print('fail: $e');
     }
 
     try {
       // 示例 GET 请求
-      Response response = await dio.post('https://httpbin.org/post',
+      await dio.post('https://httpbin.org/post',
           data: FormData.fromMap({'name': 'watson'}),
           options: Options(headers: {
             Headers.contentTypeHeader: Headers.formUrlEncodedContentType
@@ -101,7 +100,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
     try {
       // 示例 GET 请求
-      Response response = await dio.post('https://httpbin.org/post',
+      await dio.post('https://httpbin.org/post',
           data: MultipartFile.fromFileSync(file.path,
               filename: "1.txt"),
           options: Options(headers: {
