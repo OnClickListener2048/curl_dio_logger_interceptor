@@ -1,14 +1,23 @@
 name: curl_dio_logger_interceptor
-description: "convert dio request to curl command."
+description: "A Dio interceptor that converts requests into cURL commands for easier debugging."
 version: 0.0.2
 homepage: https://github.com/OnClickListener2048/curl_dio_logger_interceptor
+repository: https://github.com/OnClickListener2048/curl_dio_logger_interceptor
+issue_tracker: https://github.com/OnClickListener2048/curl_dio_logger_interceptor/issues
+topics:
+  - dio
+  - curl
+  - logging
+  - http
 
 environment:
   sdk: '>=2.18.0 <4.0.0'
 
 dependencies:
   dio: ^5.8.0+1
+
 dev_dependencies:
-  
+  lints: ^5.0.0
+  test: ^1.25.0
 
 
